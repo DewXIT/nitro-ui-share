@@ -49,6 +49,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       ref: ${{ needs.release-please.outputs.sha || inputs.release_tag }}
+      full: true
 
   publish:
     name: Publish nitro-ui-share to npm

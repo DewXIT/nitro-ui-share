@@ -12,6 +12,10 @@ on:
       ref:
         type: string
         default: ''
+      # Run every native check, as the Release workflow does before publishing.
+      full:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,11 +33,29 @@ jobs:
     name: Typecheck and package contents
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      swift: ${{ steps.select.outputs.swift }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Select native checks
+        id: select
+        env:
+          FULL: ${{ inputs.full || github.event_name == 'workflow_dispatch' }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # The macOS Swift check only runs when Swift, the spec or the toolchain changes.
+          if [ "$FULL" = "true" ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "swift=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD | grep -qE '^(package/(ios|src)/|package/(package\.json|Package\.swift|nitro\.json)$|scripts/swift-typecheck|\.github/workflows/ci\.yml$|package\.json$|bun\.lock$)'; then
+            echo "swift=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "swift=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v7
         with:
@@ -67,9 +89,11 @@ jobs:
   swift:
     name: Type-check Swift
     needs: checks
+    if: needs.checks.outputs.swift == 'true'
     # Type-checks package/ios against the generated specs on the hosted macOS runner.
     runs-on: macos-26
-    timeout-minutes: 15
+    # Includes time spent waiting for a hosted macOS runner.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
