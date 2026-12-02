@@ -39,16 +39,15 @@ if (result.status === 'completed') {
 | --- | --- | --- |
 | `completed` | The user picked a target and finished. `activityType` names it. | iOS |
 | `dismissed` | The user closed the sheet without sharing. | iOS |
-| `presented` | The chooser opened. Android does not report what happened next. | Android |
+| `presented` | The chooser opened. | Android |
 
 On iPad, the sheet opens as a popover centered on the top view controller.
 
-Android 10+ ignores custom chooser titles, so `title` there only fills the subject in apps that read `EXTRA_SUBJECT`, such as email.
+On Android, `title` sets the subject in apps that read `EXTRA_SUBJECT`, such as email.
 
 ## Compatibility
 
 - NitroUI SDK `0.2.x` with `nitro-core` `1.0.0-alpha` (Nitro v1, `bare` environment). `nitro-core` is a peer dependency, so the library follows the SDK version your app uses.
-- Not for React Native: React Native apps use `react-native-nitro-modules` 0.x, a different Nitro line.
 
 ## Related
 
