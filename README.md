@@ -1,8 +1,8 @@
 # nitro-ui-share
 
-[![npm](https://img.shields.io/npm/v/nitro-ui-share)](https://www.npmjs.com/package/nitro-ui-share)
+[![npm](https://img.shields.io/npm/v/nitro-ui-share?cacheSeconds=3600)](https://www.npmjs.com/package/nitro-ui-share)
 [![CI](https://github.com/DewXIT/nitro-ui-share/actions/workflows/ci.yml/badge.svg)](https://github.com/DewXIT/nitro-ui-share/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/nitro-ui-share)](LICENSE)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Open the native share sheet in [NitroUI](https://github.com/margelo/nitro-ui) apps on iOS and Android.
 
