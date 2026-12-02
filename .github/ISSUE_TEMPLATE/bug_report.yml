@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in a package does not work as documented.
+labels: [bug]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [iOS device, iOS simulator, Android device, Android emulator]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the call you made and any error message.
+      placeholder: "Clipboard.getString() resolves undefined right after setString('a') on Android 14."
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A short snippet or a link to a repository. Use invented data, never real clipboard contents or tokens.
+      render: tsx
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Package version, NitroUI SDK version, OS version and device or simulator model.
+      placeholder: "nitro-ui-share 0.1.0, NitroUI 0.2.1, Android 14 (Pixel 8)"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant Xcode console or `adb logcat` output, with personal paths and identifiers removed.
+      render: text

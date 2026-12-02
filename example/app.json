@@ -1,0 +1,7 @@
+{
+  "name": "Playground",
+  "modules": [
+    "Modules/*",
+    "node_modules/nitro-ui-glass"
+  ]
+}

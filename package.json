@@ -1,0 +1,30 @@
+{
+  "name": "nitro-ui-share-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "package"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DewXIT/nitro-ui-share.git"
+  },
+  "author": "DewXIT Marcin Falkowski",
+  "license": "MIT",
+  "scripts": {
+    "specs": "bun --cwd package run specs",
+    "typecheck": "bun run specs && bun --cwd package run typecheck",
+    "check:package": "node scripts/check-package.mjs",
+    "example": "bun --cwd example",
+    "example:sync": "cd example && bun install --force"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "typescript": "7.0.2"
+  }
+}

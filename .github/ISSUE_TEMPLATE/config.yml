@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/DewXIT/nitro-ui-share/security/advisories/new
+    about: Report security issues privately, not in a public issue.
+  - name: NitroUI framework issue
+    url: https://github.com/margelo/nitro-ui/issues
+    about: Problems in NitroUI itself (renderer, CLI, builds) belong in margelo/nitro-ui.
