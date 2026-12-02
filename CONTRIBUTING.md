@@ -7,7 +7,7 @@ Contributions are welcome: bug reports with a reproduction, fixes and documentat
 | Path | Contents |
 | --- | --- |
 | `package/` | The npm package: `src/Share.nitro.ts` spec, `ios/` Swift, `android/` Kotlin, `nitro.json`, `Package.swift` |
-| `example/` | A NitroUI app that calls every API. It has its own lockfile. |
+| `example/` | A NitroUI demo app that uses every API. It has its own lockfile. |
 | `scripts/` | Release preflight |
 | `.github/workflows` | CI and releases |
 
@@ -18,7 +18,6 @@ You need [Bun](https://bun.sh) 1.4.5 or newer and Node 22.13 or newer. For nativ
 - **Android:** JDK 17, Android SDK 36, NDK `29.0.14206865`, CMake 3.22.1 and Ninja, with `ANDROID_HOME` set.
 - **iOS:** an Apple Silicon Mac with Xcode 27. You can keep an older Xcode as the default and prefix iOS commands with `DEVELOPER_DIR=/Applications/Xcode-27.app/Contents/Developer`.
 
-> Clone into a path without spaces; the NitroUI Android build expects one.
 
 ```sh
 bun install            # workspace tools: nitro-core, nitrogen, TypeScript
@@ -46,7 +45,7 @@ On an Android emulator, pick the dev server under **Nearby** in the dev launcher
 3. Keep calls on the main thread cheap. Use a `Promise` for anything that waits on the user or the system.
 4. Update `README.md` for behavior or platform changes, then copy it to `package/README.md` (the preflight checks they match).
 5. Run the checks above and exercise the change in `example/` on each platform you can.
-6. Open a pull request. Say which platforms you ran it on and what you saw. A typecheck or build alone is not proof that the feature works.
+6. Open a pull request. Say which platforms you ran it on and what you saw.
 
 ### Commit messages
 

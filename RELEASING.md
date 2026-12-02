@@ -9,7 +9,7 @@
 3. A maintainer reviews and merges that PR.
 4. The workflow tags `vX.Y.Z`, creates the GitHub release, runs the full CI on the tagged commit, and publishes `nitro-ui-share` to npm with provenance.
 
-The first release is `0.1.0`. Before `1.0.0`, `feat` bumps the minor version and `fix` bumps the patch version.
+Before `1.0.0`, `feat` bumps the minor version and `fix` bumps the patch version.
 
 If publishing fails after the tag exists, fix the cause and run **Release** manually with `release_tag` set to the existing tag. A version already on npm is skipped.
 
@@ -35,11 +35,12 @@ The publish step uses the prerelease identifier (`alpha`, `beta`, `rc`) as the n
 
 ### npm trusted publishing
 
-Releases publish through [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no long-lived npm token stays in the repository. npm can add a trusted publisher only to a package that already exists:
+Releases publish through [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) from `release.yml` in the `npm` environment, with provenance. No npm token is stored in the repository. To inspect or recreate the trust:
 
-1. **First release only:** add an `NPM_TOKEN` repository secret (a granular npm token that can publish new packages), then merge the first release PR.
-2. On npmjs.com, open `nitro-ui-share` → **Settings → Trusted publishing → GitHub Actions**, with organization `DewXIT`, repository `nitro-ui-share`, workflow `release.yml` and environment `npm`.
-3. Delete the `NPM_TOKEN` secret and revoke the token. Later releases authenticate with OIDC only.
+```sh
+npx npm@latest trust list nitro-ui-share
+npx npm@latest trust github nitro-ui-share --file release.yml --repository DewXIT/nitro-ui-share --environment npm --allow-publish
+```
 
 ## Upgrading NitroUI
 

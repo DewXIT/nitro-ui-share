@@ -4,7 +4,7 @@ Security fixes go to the latest published version and the `main` branch.
 
 ## Report a vulnerability privately
 
-Use [GitHub private vulnerability reporting](https://github.com/DewXIT/nitro-ui-share/security/advisories/new). Include the affected package and version, a minimal reproduction, the likely impact and a suggested fix if you have one. Do not post exploitable details in a public issue or pull request before a fix is available. There is no bounty program or guaranteed response time.
+Use [GitHub private vulnerability reporting](https://github.com/DewXIT/nitro-ui-share/security/advisories/new). Include the affected package and version, a minimal reproduction, the likely impact and a suggested fix if you have one. Do not post exploitable details in a public issue or pull request before a fix is available.
 
 Do not include real clipboard contents, tokens, passwords or personal data in a report. Use invented values.
 
@@ -12,4 +12,4 @@ Do not include real clipboard contents, tokens, passwords or personal data in a 
 
 In scope: clipboard data exposure (for example, the `sensitive` option not taking effect), content leaking through the share sheet, crashes triggered by app-supplied input, and supply-chain issues in the published packages.
 
-Out of scope: issues in NitroUI, Nitro, iOS or Android themselves. Report those to Margelo, Apple or Google.
+Report issues in NitroUI, Nitro, iOS or Android to Margelo, Apple or Google.
