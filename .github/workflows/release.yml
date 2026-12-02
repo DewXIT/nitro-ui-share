@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  # Every push to main keeps a release PR up to date. Merging that PR tags and publishes the release.
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing release tag (such as v0.1.0) to publish again after a failed publish'
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Maintain release PR from conventional commits
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      created: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          # A personal or app token makes GitHub run CI on the release PR. GITHUB_TOKEN works, but its PRs skip CI.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  preflight:
+    name: Release checks on the tagged commit
+    needs: release-please
+    if: ${{ always() && (needs.release-please.outputs.created == 'true' || inputs.release_tag != '') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.release-please.outputs.sha || inputs.release_tag }}
+
+  publish:
+    name: Publish nitro-ui-share to npm
+    needs: [release-please, preflight]
+    if: ${{ always() && needs.preflight.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      # npm trusted publishing and provenance
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ needs.release-please.outputs.tag || inputs.release_tag }}
+    steps:
+      - name: Validate the release tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Expected a release tag such as v0.1.0, got '$RELEASE_TAG'." >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Check the package once more
+        run: |
+          bun install --frozen-lockfile
+          bun run check:package
+
+      - name: Publish
+        env:
+          # Only for the very first publish, before trusted publishers exist. Remove the secret afterwards.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          dist_tag=latest
+          if [[ "$version" == *-* ]]; then
+            dist_tag="${version#*-}"
+            dist_tag="${dist_tag%%.*}"
+          fi
+          name=$(node -p "require('./package/package.json').name")
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "$name@$version is already on npm, skipping."
+            exit 0
+          fi
+          echo "Publishing $name@$version with dist-tag $dist_tag"
+          cd package
+          npm publish --provenance --access public --tag "$dist_tag"

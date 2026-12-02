@@ -1,0 +1,69 @@
+# nitro-ui-share
+
+[![npm](https://img.shields.io/npm/v/nitro-ui-share)](https://www.npmjs.com/package/nitro-ui-share)
+[![CI](https://github.com/DewXIT/nitro-ui-share/actions/workflows/ci.yml/badge.svg)](https://github.com/DewXIT/nitro-ui-share/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/nitro-ui-share)](LICENSE)
+
+Open the native share sheet in [NitroUI](https://github.com/margelo/nitro-ui) apps on iOS and Android.
+
+## Install
+
+```sh
+bun add nitro-ui-share
+bun run nitro-ui prepare
+```
+
+Then rebuild the native app.
+
+## Use
+
+```tsx
+import { Share } from 'nitro-ui-share'
+
+const result = await Share.share({
+  text: 'Field notes from today',
+  url: 'https://example.com/notes/42',
+  title: 'Field notes', // Android: email subject (and chooser title before Android 10)
+})
+
+if (result.status === 'completed') {
+  console.log('Shared via', result.activityType)
+}
+```
+
+`share()` rejects when you pass neither `text` nor `url`, or when `url` is not a valid URL with a scheme such as `https:`.
+
+## Result
+
+| `status` | Meaning | Platform |
+| --- | --- | --- |
+| `completed` | The user picked a target and finished. `activityType` names it. | iOS |
+| `dismissed` | The user closed the sheet without sharing. | iOS |
+| `presented` | The chooser opened. Android does not report what happened next. | Android |
+
+On iPad, the sheet opens as a popover centered on the top view controller.
+
+Android 10+ ignores custom chooser titles, so `title` there only fills the subject in apps that read `EXTRA_SUBJECT`, such as email.
+
+## Platform status
+
+| Android | iOS |
+| --- | --- |
+| ✅ verified on an emulator | ⏳ sources not compiled yet; NitroUI needs Xcode 27 |
+
+## Compatibility
+
+- NitroUI SDK `0.2.x` with `nitro-core` `1.0.0-alpha` (Nitro v1, `bare` environment). `nitro-core` is a peer dependency, so the library follows the SDK version your app uses.
+- Not for React Native: React Native apps use `react-native-nitro-modules` 0.x, a different Nitro line.
+
+## Related
+
+More NitroUI modules from DewXIT: [`nitro-ui-haptics`](https://github.com/DewXIT/nitro-ui-haptics) · [`nitro-ui-clipboard`](https://github.com/DewXIT/nitro-ui-clipboard).
+
+## Contributing
+
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](https://github.com/DewXIT/nitro-ui-share/blob/main/CONTRIBUTING.md). A test app that calls every API lives in [`example/`](https://github.com/DewXIT/nitro-ui-share/tree/main/example).
+
+## License
+
+[MIT](LICENSE) © DewXIT Marcin Falkowski

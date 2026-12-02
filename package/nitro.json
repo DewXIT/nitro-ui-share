@@ -1,0 +1,23 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": [
+    "nitrouilibs",
+    "share"
+  ],
+  "apple": {
+    "moduleName": "NitroShare"
+  },
+  "android": {
+    "namespace": [
+      "nitrouilibs",
+      "share"
+    ],
+    "cxxLibName": "NitroShare"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

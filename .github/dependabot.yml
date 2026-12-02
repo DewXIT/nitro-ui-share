@@ -1,0 +1,25 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies, 'ecosystem:github-actions']
+    groups:
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  # nitro-core, nitrogen and the NitroUI SDK move together, so upgrade them by hand
+  # (see RELEASING.md) instead of letting Dependabot bump one at a time.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [dependencies, 'ecosystem:npm']
+    ignore:
+      - dependency-name: nitro-core
+      - dependency-name: nitrogen

@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      # The Release workflow tests the exact commit it will tag and publish.
+      ref:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  # Each push to main gets its own group, so a later push cannot cancel the checks of a merged PR.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.sha) || inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  BUN_VERSION: 1.4.5
+
+jobs:
+  checks:
+    name: Typecheck and package contents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace tools
+        run: bun install --frozen-lockfile
+
+      - name: Generate bindings and type-check the package
+        run: bun run typecheck
+
+      - name: Check what npm publish would ship
+        run: bun run check:package
+
+      - name: Install the example app
+        working-directory: example
+        run: bun install --frozen-lockfile
+
+      - name: Type-check the example app
+        working-directory: example
+        run: bun run typecheck
+
+      - name: Require committed changes only
+        run: git diff --exit-code
+
+  android:
+    name: Build Android example
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CC: clang
+      CXX: clang++
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;29.0.14206865' 'cmake;3.22.1'
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install the example app
+        working-directory: example
+        run: bun install --frozen-lockfile
+
+      - name: Set up compiler cache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+        with:
+          version: v0.20.1
+
+      - name: Build Debug APK with nitro-ui-share
+        working-directory: example
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: sccache
+          CMAKE_CXX_COMPILER_LAUNCHER: sccache
+          SCCACHE_GHA_ENABLED: 'true'
+        run: bun run android --build-only
+
+  ios:
+    name: Build iOS example
+    needs: checks
+    # GitHub-hosted macOS images ship Xcode 26.x, and NitroUI needs Xcode 27.
+    # Set the repository variable IOS_RUNNER to a runner label with Xcode 27
+    # (for example a self-hosted Mac) to enable this job.
+    if: vars.IOS_RUNNER != ''
+    runs-on: ${{ vars.IOS_RUNNER }}
+    timeout-minutes: 120
+    env:
+      DEVELOPER_DIR: ${{ vars.XCODE_27_DEVELOPER_DIR || '/Applications/Xcode-27.app/Contents/Developer' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Show the selected Xcode
+        run: xcodebuild -version
+
+      - name: Install the example app
+        working-directory: example
+        run: bun install --frozen-lockfile
+
+      - name: Build Debug simulator app with nitro-ui-share
+        working-directory: example
+        run: bun run nitro-ui ios --build-only

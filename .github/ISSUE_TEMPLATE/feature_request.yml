@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose an API change for nitro-ui-share.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What do you need to do in a NitroUI app that you cannot do today?
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed API
+      description: A TypeScript sketch of the spec, plus what iOS and Android would each use.
+      render: ts
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Existing packages, React Native libraries you would port, or workarounds you tried.
