@@ -27,7 +27,7 @@ final class HybridShare: HybridShareSpec {
         return
       }
       promise.resolve(
-        ShareResult(
+        result: ShareResult(
           status: completed ? .completed : .dismissed,
           activityType: activityType?.rawValue
         )
