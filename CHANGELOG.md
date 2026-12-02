@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/DewXIT/nitro-ui-share/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+
+### 📚 Documentation
+
+* smoother demo recordings ([6540119](https://github.com/DewXIT/nitro-ui-share/commit/65401198c3641fb799f4805a24df76cd7184888a))
+* tidy the Markdown files ([3d72e49](https://github.com/DewXIT/nitro-ui-share/commit/3d72e49d0676f8ac15fc7867b327aa4206fcd412))
+
 ## 0.1.0 (2026-12-02)
 
 
