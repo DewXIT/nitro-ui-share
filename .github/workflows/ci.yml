@@ -95,6 +95,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          # Reuses Gradle plugins and dependencies between runs instead of downloading them from Maven Central.
+          cache: gradle
+          cache-dependency-path: |
+            example/android/*.gradle*
+            example/android/**/gradle-wrapper.properties
 
       - name: Install the example app
         working-directory: example
