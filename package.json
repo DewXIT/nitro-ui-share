@@ -13,10 +13,10 @@
   "author": "DewXIT Marcin Falkowski",
   "license": "MIT",
   "scripts": {
-    "specs": "bun --cwd package run specs",
-    "typecheck": "bun run specs && bun --cwd package run typecheck",
+    "specs": "bun run --cwd package specs",
+    "typecheck": "bun run specs && bun run --cwd package typecheck",
     "check:package": "node scripts/check-package.mjs",
-    "example": "bun --cwd example",
+    "example": "bun run --cwd example",
     "example:sync": "cd example && bun install --force",
     "typecheck:swift": "bash scripts/swift-typecheck.sh"
   },
