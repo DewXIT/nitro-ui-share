@@ -15,4 +15,4 @@
 
 ## Notes for reviewers
 
-<!-- Platform differences, limitations, follow-ups. -->
+<!-- Platform differences and follow-ups. -->

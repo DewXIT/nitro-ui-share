@@ -18,7 +18,7 @@ You need [Bun](https://bun.sh) 1.4.5 or newer and Node 22.13 or newer. For nativ
 - **Android:** JDK 17, Android SDK 36, NDK `29.0.14206865`, CMake 3.22.1 and Ninja, with `ANDROID_HOME` set.
 - **iOS:** an Apple Silicon Mac with Xcode 27. You can keep an older Xcode as the default and prefix iOS commands with `DEVELOPER_DIR=/Applications/Xcode-27.app/Contents/Developer`.
 
-> The NitroUI Android build fails when the project path contains a space. Clone into a path without spaces.
+> Clone into a path without spaces; the NitroUI Android build expects one.
 
 ```sh
 bun install            # workspace tools: nitro-core, nitrogen, TypeScript
@@ -37,7 +37,7 @@ bun run android --device <adb-serial>            # or press `a` in the dev serve
 DEVELOPER_DIR=/Applications/Xcode-27.app/Contents/Developer bun run ios --device <simulator-udid>
 ```
 
-On an Android emulator, if the app cannot reach `localhost:8081`, pick the dev server under **Nearby** in the dev launcher.
+On an Android emulator, pick the dev server under **Nearby** in the dev launcher to connect over your local network.
 
 ## Make a change
 

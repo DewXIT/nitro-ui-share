@@ -19,4 +19,4 @@ body:
     id: alternatives
     attributes:
       label: Alternatives
-      description: Existing packages, React Native libraries you would port, or workarounds you tried.
+      description: Existing libraries you would port, or workarounds you tried.

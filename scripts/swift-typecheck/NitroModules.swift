@@ -1,7 +1,7 @@
 // Stand-ins for the NitroModules Swift module, copied from
 // nitro-core/native/apple/core/{Promise,RuntimeError,HybridObject}.swift
-// with the C++ bridge parts removed, so the Swift sources type-check without the
-// Swift 6.4 toolchain that Package.swift requires. Used by scripts/swift-typecheck.sh.
+// with the C++ bridge parts removed, so the Swift sources type-check with any
+// Xcode 26+ toolchain. Used by scripts/swift-typecheck.sh.
 public import Foundation
 
 public protocol Promise<T>: Sendable {

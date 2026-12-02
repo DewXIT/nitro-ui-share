@@ -8,7 +8,7 @@ export interface ShareContent {
   text?: string
   /** A link. iOS shows a rich preview for it. */
   url?: string
-  /** Android only: the subject for apps such as email, and the chooser title before Android 10. iOS ignores it. */
+  /** Android: the subject in apps such as email. */
   title?: string
 }
 
@@ -16,14 +16,14 @@ export interface ShareContent {
  * How the share ended.
  * - `completed`: the user picked a target and finished (iOS).
  * - `dismissed`: the user closed the sheet without sharing (iOS).
- * - `presented`: the chooser opened. Android does not report what happened next.
+ * - `presented`: the chooser opened (Android).
  */
 export type ShareStatus = 'completed' | 'dismissed' | 'presented'
 
 /** The result of {@linkcode Share.share}. */
 export interface ShareResult {
   status: ShareStatus
-  /** iOS only: the chosen activity, such as `com.apple.UIKit.activity.Mail`. */
+  /** The chosen activity on iOS, such as `com.apple.UIKit.activity.Mail`. */
   activityType?: string
 }
 

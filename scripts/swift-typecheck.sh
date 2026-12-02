@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Type-checks package/ios/*.swift against the nitrogen-generated specs and the iOS
-# simulator SDK. NitroModules is replaced by stand-ins (scripts/swift-typecheck/), so
-# this runs with any Xcode 26+, while a full build needs the Xcode 27 that NitroUI uses.
+# simulator SDK, with stand-ins for NitroModules (scripts/swift-typecheck/). Works with
+# Xcode 26 and newer; full NitroUI builds use Xcode 27.
 # Run `bun run specs` first.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"

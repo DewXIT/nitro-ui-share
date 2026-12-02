@@ -67,8 +67,7 @@ jobs:
   swift:
     name: Type-check Swift
     needs: checks
-    # Checks package/ios against the generated specs with the hosted Xcode, until
-    # hosted runners ship the Xcode 27 that a full NitroUI iOS build needs.
+    # Type-checks package/ios against the generated specs on the hosted macOS runner.
     runs-on: macos-26
     timeout-minutes: 15
     steps:
@@ -147,9 +146,8 @@ jobs:
   ios:
     name: Build iOS example
     needs: checks
-    # GitHub-hosted macOS images ship Xcode 26.x, and NitroUI needs Xcode 27.
-    # Set the repository variable IOS_RUNNER to a runner label with Xcode 27
-    # (for example a self-hosted Mac) to enable this job.
+    # Full NitroUI iOS build. Runs on the runner named by the IOS_RUNNER repository
+    # variable, such as a self-hosted Mac with Xcode 27.
     if: vars.IOS_RUNNER != ''
     runs-on: ${{ vars.IOS_RUNNER }}
     timeout-minutes: 120
