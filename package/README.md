@@ -6,6 +6,17 @@
 
 Open the native share sheet in [NitroUI](https://github.com/margelo/nitro-ui) apps on iOS and Android.
 
+<table>
+  <tr>
+    <th>iOS</th>
+    <th>Android</th>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/DewXIT/nitro-ui-share/main/.github/assets/demo-ios.gif" width="280" alt="Share demo on iOS"></td>
+    <td><img src="https://raw.githubusercontent.com/DewXIT/nitro-ui-share/main/.github/assets/demo-android.gif" width="280" alt="Share demo on Android"></td>
+  </tr>
+</table>
+
 ## Install
 
 ```sh

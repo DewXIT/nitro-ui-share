@@ -1,37 +1,98 @@
-// Test screen for nitro-ui-share. Every button calls the API and prints the result in the status line.
-import { useMemo, useState } from 'react'
-import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
+// nitro-ui-share example: an article screen that shares its link through the system sheet.
+import { useMemo, useRef, useState } from 'react'
+import { TapGestureRecognizer, Text, View, type ViewRef } from 'nitro-ui-renderer'
 import { Share } from 'nitro-ui-share'
 
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
-  const tap = useMemo(() => {
+const BACKGROUND = 0xffffffff
+const LABEL = 0x111111ff
+const SECONDARY = 0x6b7280ff
+const BLUE = 0x007affff
+const SURFACE = 0xf2f2f7ff
+
+function usePress(onPress: () => void) {
+  return useMemo(() => {
     const recognizer = new TapGestureRecognizer()
-    recognizer.onTap = () => onPress()
+    recognizer.onTap = (_, view) => {
+      const v = view as ViewRef
+      v.setScale(0.95, 0.95, 1)
+      v.animateSpring(0.4, 0.6, () => v.setScale(1, 1, 1)).startAnimation()
+      onPress()
+    }
     return recognizer
   }, [onPress])
-  return (
-    <Text layout={{ paddingVertical: 10, paddingHorizontal: 14, marginBottom: 4 }} fontSize={17} gestureRecognizers={[tap]}>
-      {label}
-    </Text>
-  )
+}
+
+const ARTICLE = {
+  title: 'Sunrise at Morskie Oko',
+  url: 'https://trailnotes.example/tatras/sunrise-at-morskie-oko',
 }
 
 export function App() {
-  const [log, setLog] = useState('Ready')
-  const report = (line: string) => setLog(line)
-  const fail = (error: unknown) => report(`Error: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`)
+  const toast = useRef<ViewRef>(null)
+  const [message, setMessage] = useState('')
+
+  const show = (text: string) => {
+    setMessage(text)
+    const t = toast.current
+    if (!t) return
+    t.setTranslation(0, 24, 0)
+    t.opacity = 0
+    t.animateSpring(0.4, 0.8, () => {
+      t.setTranslation(0, 0, 0)
+      t.opacity = 1
+    }).startAnimation()
+  }
+
+  const describe = (status: string, activityType?: string) => {
+    if (status === 'completed') return `Shared via ${activityType?.split('.').pop() ?? 'an app'}`
+    if (status === 'dismissed') return 'Share sheet closed'
+    return 'Share sheet opened'
+  }
+
+  const shareArticle = usePress(() => {
+    Share.share({ text: ARTICLE.title, url: ARTICLE.url, title: ARTICLE.title })
+      .then(result => show(describe(result.status, result.activityType)))
+      .catch(error => show(error instanceof Error ? error.message : String(error)))
+  })
+  const shareQuote = usePress(() => {
+    Share.share({ text: '“The lake was perfectly still at 5:40.”' })
+      .then(result => show(describe(result.status, result.activityType)))
+      .catch(error => show(error instanceof Error ? error.message : String(error)))
+  })
 
   return (
-    <View layout={{ flex: 1, paddingTop: 80, paddingHorizontal: 24 }}>
-      <Text fontSize={28} fontWeight="bold">nitro-ui-share</Text>
-      <Text layout={{ marginVertical: 12 }}>{log}</Text>
-      <Button label="share(text + url)" onPress={() => {
-        Share.share({ text: 'Hello from NitroUI', url: 'https://nitro-ui.com', title: 'NitroUI' })
-          .then(result => report(`share: ${result.status} ${result.activityType ?? ''}`), fail)
-      }} />
-      <Button label="share(text)" onPress={() => { Share.share({ text: 'Just text' }).then(result => report(`share: ${result.status}`), fail) }} />
-      <Button label="share({}) → should reject" onPress={() => { Share.share({}).then(result => report(`unexpected: ${result.status}`), fail) }} />
-      <Button label="share(bad url) → should reject" onPress={() => { Share.share({ url: 'not a url' }).then(result => report(`unexpected: ${result.status}`), fail) }} />
+    <View layout={{ flex: 1, paddingTop: 64, paddingHorizontal: 20 }} style={{ background: BACKGROUND }}>
+      <View layout={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text color={BLUE} fontSize={17}>‹ Journal</Text>
+        <View gestureRecognizers={[shareArticle]} layout={{ paddingVertical: 6, paddingHorizontal: 12 }} style={{ background: 0x007aff1a, cornerRadius: 16 }}>
+          <Text color={BLUE} fontSize={15} fontWeight="semibold">Share</Text>
+        </View>
+      </View>
+
+      <View layout={{ height: 200, marginTop: 18, alignItems: 'center', justifyContent: 'center' }} style={{ background: 0xdbeafeff, cornerRadius: 18 }}>
+        <Text fontSize={72}>🏔️</Text>
+      </View>
+
+      <Text color={SECONDARY} fontSize={13} fontWeight="semibold" layout={{ marginTop: 18 }}>TATRA MOUNTAINS · 4 MIN READ</Text>
+      <Text color={LABEL} fontSize={28} fontWeight="bold" layout={{ marginTop: 6 }}>{ARTICLE.title}</Text>
+      <Text color={0x374151ff} fontSize={17} lineHeight={25} layout={{ marginTop: 10 }}>
+        We left the car park at 3:30 and walked the last kilometre by headlamp. The lake was perfectly still when the first light hit the peaks.
+      </Text>
+
+      <View gestureRecognizers={[shareQuote]} layout={{ marginTop: 18, padding: 14 }} style={{ background: SURFACE, cornerRadius: 12 }}>
+        <Text color={LABEL} fontSize={16} fontWeight="medium">“The lake was perfectly still at 5:40.”</Text>
+        <Text color={BLUE} fontSize={14} layout={{ marginTop: 6 }}>Share quote</Text>
+      </View>
+
+      <View gestureRecognizers={[shareArticle]} layout={{ height: 52, marginTop: 22, alignItems: 'center', justifyContent: 'center' }} style={{ background: BLUE, cornerRadius: 14 }}>
+        <Text color={BACKGROUND} fontSize={17} fontWeight="semibold">Share article</Text>
+      </View>
+
+      <View ref={toast} layout={{ position: 'absolute', bottom: 44, left: 20, right: 20, alignItems: 'center' }} style={{ opacity: 0 }}>
+        <View layout={{ paddingVertical: 10, paddingHorizontal: 16 }} style={{ background: 0x1c1c1eff, cornerRadius: 20 }}>
+          <Text color={BACKGROUND} fontSize={15} fontWeight="medium">{message}</Text>
+        </View>
+      </View>
     </View>
   )
 }
