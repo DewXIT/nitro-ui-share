@@ -17,7 +17,8 @@
     "typecheck": "bun run specs && bun --cwd package run typecheck",
     "check:package": "node scripts/check-package.mjs",
     "example": "bun --cwd example",
-    "example:sync": "cd example && bun install --force"
+    "example:sync": "cd example && bun install --force",
+    "typecheck:swift": "bash scripts/swift-typecheck.sh"
   },
   "engines": {
     "node": ">=22.13.0"

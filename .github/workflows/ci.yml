@@ -64,6 +64,32 @@ jobs:
       - name: Require committed changes only
         run: git diff --exit-code
 
+  swift:
+    name: Type-check Swift
+    needs: checks
+    # Checks package/ios against the generated specs with the hosted Xcode, until
+    # hosted runners ship the Xcode 27 that a full NitroUI iOS build needs.
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install workspace tools
+        run: bun install --frozen-lockfile
+
+      - name: Generate bindings
+        run: bun run specs
+
+      - name: Type-check package/ios
+        run: bun run typecheck:swift
+
   android:
     name: Build Android example
     needs: checks

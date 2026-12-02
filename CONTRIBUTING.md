@@ -23,6 +23,7 @@ You need [Bun](https://bun.sh) 1.4.5 or newer and Node 22.13 or newer. For nativ
 ```sh
 bun install            # workspace tools: nitro-core, nitrogen, TypeScript
 bun run typecheck      # generates bindings and type-checks the package
+bun run typecheck:swift # type-checks package/ios with any Xcode 26+ (after typecheck)
 bun run check:package  # checks what `npm publish` would ship
 bun run example:sync   # installs the package into the example app
 ```

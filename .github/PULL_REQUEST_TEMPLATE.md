@@ -8,6 +8,7 @@
 
 - [ ] `bun run typecheck`
 - [ ] `bun run check:package`
+- [ ] `bun run typecheck:swift`
 - [ ] Ran in `example/` on Android (emulator / device):
 - [ ] Ran in `example/` on iOS (simulator / device):
 - [ ] Updated `README.md` and copied it to `package/README.md`
