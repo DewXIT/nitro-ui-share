@@ -1,6 +1,6 @@
 // nitro-ui-share example: an article screen that shares its link through the system sheet.
 import { useMemo, useRef, useState } from 'react'
-import { TapGestureRecognizer, Text, View, type ViewRef } from 'nitro-ui-renderer'
+import { AnimationCurve, TapGestureRecognizer, Text, View, type ViewRef } from 'nitro-ui-renderer'
 import { Share } from 'nitro-ui-share'
 
 const BACKGROUND = 0xffffffff
@@ -31,16 +31,32 @@ export function App() {
   const toast = useRef<ViewRef>(null)
   const [message, setMessage] = useState('')
 
+  const toastVisible = useRef(false)
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const show = (text: string) => {
     setMessage(text)
     const t = toast.current
     if (!t) return
-    t.setTranslation(0, 24, 0)
-    t.opacity = 0
-    t.animateSpring(0.4, 0.8, () => {
-      t.setTranslation(0, 0, 0)
-      t.opacity = 1
-    }).startAnimation()
+    if (hideTimer.current !== undefined) clearTimeout(hideTimer.current)
+    if (toastVisible.current) {
+      // Already on screen: swap the text with a small pulse instead of sliding in again.
+      t.setScale(1.05, 1.05, 1)
+      t.animateSpring(0.3, 0.7, () => t.setScale(1, 1, 1)).startAnimation()
+    } else {
+      toastVisible.current = true
+      t.setTranslation(0, 16, 0)
+      t.animateSpring(0.4, 0.85, () => {
+        t.setTranslation(0, 0, 0)
+        t.opacity = 1
+      }).startAnimation()
+    }
+    hideTimer.current = setTimeout(() => {
+      toastVisible.current = false
+      t.animate(0.25, AnimationCurve.EaseIn, () => {
+        t.opacity = 0
+        t.setTranslation(0, 8, 0)
+      }).startAnimation()
+    }, 1600)
   }
 
   const describe = (status: string, activityType?: string) => {
