@@ -45,12 +45,6 @@ On iPad, the sheet opens as a popover centered on the top view controller.
 
 Android 10+ ignores custom chooser titles, so `title` there only fills the subject in apps that read `EXTRA_SUBJECT`, such as email.
 
-## Platform status
-
-| Android | iOS |
-| --- | --- |
-| ✅ verified on an emulator | ⏳ sources not compiled yet; NitroUI needs Xcode 27 |
-
 ## Compatibility
 
 - NitroUI SDK `0.2.x` with `nitro-core` `1.0.0-alpha` (Nitro v1, `bare` environment). `nitro-core` is a peer dependency, so the library follows the SDK version your app uses.
