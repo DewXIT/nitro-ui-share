@@ -4,22 +4,28 @@ internal import UIKit
 
 final class HybridShare: HybridShareSpec {
   static func share(content: ShareContent) throws -> any Promise<ShareResult> {
+    // Errors reject the promise (as on Android) instead of throwing synchronously.
+    let promise: any Promise<ShareResult> = .pending()
+    func fail(_ message: String) -> any Promise<ShareResult> {
+      promise.reject(error: RuntimeError(message))
+      return promise
+    }
+
     var items: [Any] = []
     if let text = content.text, text.isEmpty == false { items.append(text) }
-    if let link = content.url {
+    if let link = content.url, link.isEmpty == false {
       guard let url = URL(string: link), url.scheme?.isEmpty == false else {
-        throw RuntimeError("\(link) is not a valid URL.")
+        return fail("\(link) is not a valid URL.")
       }
       items.append(url)
     }
     if items.isEmpty {
-      throw RuntimeError("Share.share needs text or url.")
+      return fail("Share.share needs text or url.")
     }
     guard let presenter = topViewController() else {
-      throw RuntimeError("No visible view controller can present the share sheet.")
+      return fail("No visible view controller can present the share sheet.")
     }
 
-    let promise: any Promise<ShareResult> = .pending()
     let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
     controller.completionWithItemsHandler = { activityType, completed, _, error in
       if let error {
