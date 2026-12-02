@@ -36,16 +36,28 @@
         },
         {
           "type": "docs",
-          "section": "📚 Documentation"
+          "section": "📚 Documentation",
+          "hidden": true
         },
         {
           "type": "chore",
-          "section": "🛠️ Dependency Upgrades",
-          "scope": "deps"
+          "section": "🏗️ Project configuration and build flow",
+          "hidden": true
         },
         {
-          "type": "chore",
-          "section": "🏗️ Project configuration and build flow"
+          "type": "ci",
+          "section": "CI",
+          "hidden": true
+        },
+        {
+          "type": "test",
+          "section": "Tests",
+          "hidden": true
+        },
+        {
+          "type": "build",
+          "section": "Build",
+          "hidden": true
         }
       ]
     }

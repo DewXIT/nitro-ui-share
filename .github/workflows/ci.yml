@@ -149,7 +149,7 @@ jobs:
     # Full NitroUI iOS build. Runs on the runner named by the IOS_RUNNER repository
     # variable, such as a self-hosted Mac with Xcode 27.
     if: vars.IOS_RUNNER != ''
-    runs-on: ${{ vars.IOS_RUNNER }}
+    runs-on: ${{ vars.IOS_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 120
     env:
       DEVELOPER_DIR: ${{ vars.XCODE_27_DEVELOPER_DIR || '/Applications/Xcode-27.app/Contents/Developer' }}
