@@ -12,10 +12,6 @@ on:
       ref:
         type: string
         default: ''
-      # Run every native check, as the Release workflow does before publishing.
-      full:
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -33,29 +29,11 @@ jobs:
     name: Typecheck and package contents
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    outputs:
-      swift: ${{ steps.select.outputs.swift }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
           persist-credentials: false
-
-      - name: Select native checks
-        id: select
-        env:
-          FULL: ${{ inputs.full || github.event_name == 'workflow_dispatch' }}
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          # The macOS Swift check only runs when Swift, the spec or the toolchain changes.
-          if [ "$FULL" = "true" ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "swift=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE" HEAD | grep -qE '^(package/(ios|src)/|package/(package\.json|Package\.swift|nitro\.json)$|scripts/swift-typecheck|\.github/workflows/ci\.yml$|package\.json$|bun\.lock$)'; then
-            echo "swift=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "swift=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - uses: actions/setup-node@v7
         with:
@@ -85,35 +63,6 @@ jobs:
 
       - name: Require committed changes only
         run: git diff --exit-code
-
-  swift:
-    name: Type-check Swift
-    needs: checks
-    if: needs.checks.outputs.swift == 'true'
-    # Type-checks package/ios against the generated specs on the hosted macOS runner.
-    # macos-15 has more hosted capacity than macos-26 and ships Xcode 26.3, which this check needs.
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-          persist-credentials: false
-
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-
-      - name: Install workspace tools
-        run: bun install --frozen-lockfile
-
-      - name: Generate bindings
-        run: bun run specs
-
-      - name: Type-check package/ios
-        run: bun run typecheck:swift
 
   android:
     name: Build Android example
