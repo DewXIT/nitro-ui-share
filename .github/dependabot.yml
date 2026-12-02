@@ -14,12 +14,12 @@ updates:
 
   # nitro-core, nitrogen and the NitroUI SDK move together, so upgrade them by hand
   # (see RELEASING.md) instead of letting Dependabot bump one at a time.
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
       day: monday
-    labels: [dependencies, 'ecosystem:npm']
+    labels: [dependencies, 'ecosystem:bun']
     ignore:
       - dependency-name: nitro-core
       - dependency-name: nitrogen
