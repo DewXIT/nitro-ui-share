@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.1.0 (2026-12-02)
+
+
+### ✨ Features
+
+* add nitro-ui-share ([b12bc24](https://github.com/DewXIT/nitro-ui-share/commit/b12bc247426cda7399be87f9fd79ae1f55b4a45b))
+
+
+### 🐛 Bug Fixes
+
+* pass the result label when resolving promises on iOS ([8f5c239](https://github.com/DewXIT/nitro-ui-share/commit/8f5c239a5707b152912ce414e0ac600d7578cccc))
+* reject the share promise on iOS instead of throwing ([0ccf6b9](https://github.com/DewXIT/nitro-ui-share/commit/0ccf6b9e98612b967d38ba6a2352b1546cf93d30))
+
+
+### 📚 Documentation
+
+* add iOS and Android demos ([a755a05](https://github.com/DewXIT/nitro-ui-share/commit/a755a05209b97cb6e2e71879e9ed6f60d2da6435))
+* clarify supported versions ([9830172](https://github.com/DewXIT/nitro-ui-share/commit/983017220b684d34dc1bf4a9063b3a7cbce3c99e))
+* polish wording in docs, comments and templates ([4eebbee](https://github.com/DewXIT/nitro-ui-share/commit/4eebbee819b604ff8b79227a9eaced73847eb14b))
+* simplify the README ([73ed344](https://github.com/DewXIT/nitro-ui-share/commit/73ed3441062f271a733f5c2102c2dd6a05752fad))
+* tighten the README ([cc4bbad](https://github.com/DewXIT/nitro-ui-share/commit/cc4bbad1117f8b38714d7c91e3beec15a9b10f9f))
+
+
+### 🏗️ Project configuration and build flow
+
+* run workspace scripts inside package/ ([6d6f983](https://github.com/DewXIT/nitro-ui-share/commit/6d6f983e072a404bfe2c597e6d51d0997e196e29))
