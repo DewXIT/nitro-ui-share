@@ -1,6 +1,6 @@
 # Security policy
 
-These packages are early (`0.x`). Only the latest published version and the current `main` branch receive fixes.
+Security fixes go to the latest published version and the `main` branch.
 
 ## Report a vulnerability privately
 
