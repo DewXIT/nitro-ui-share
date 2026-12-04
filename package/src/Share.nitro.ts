@@ -14,16 +14,21 @@ export interface ShareContent {
 
 /**
  * How the share ended.
- * - `completed`: the user picked a target and finished (iOS).
- * - `dismissed`: the user closed the sheet without sharing (iOS).
- * - `presented`: the chooser opened (Android).
+ * - `completed`: the user picked a target. On iOS they also finished sharing;
+ *   Android only reports which app was picked.
+ * - `dismissed`: the user closed the sheet without picking a target.
+ * - `presented`: no longer returned. Kept so existing code still compiles.
  */
 export type ShareStatus = 'completed' | 'dismissed' | 'presented'
 
 /** The result of {@linkcode Share.share}. */
 export interface ShareResult {
   status: ShareStatus
-  /** The chosen activity on iOS, such as `com.apple.UIKit.activity.Mail`. */
+  /**
+   * The chosen target: an activity type on iOS, such as
+   * `com.apple.UIKit.activity.Mail`, or a package name on Android, such as
+   * `com.google.android.gm`.
+   */
   activityType?: string
 }
 
@@ -31,6 +36,9 @@ export interface ShareResult {
 @iOS({ language: 'swift', implementation: { className: 'HybridShare' } })
 @Android({ language: 'kotlin', implementation: { className: 'HybridShare' } })
 export declare class Share extends HybridObject {
-  /** Shows the share sheet. Rejects when `content` has neither `text` nor `url`. */
+  /**
+   * Shows the share sheet and resolves when it closes. Rejects when `content`
+   * has neither `text` nor `url`, or (Android) when a sheet is already open.
+   */
   static share(content: ShareContent): Promise<ShareResult>
 }
