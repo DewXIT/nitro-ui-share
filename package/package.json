@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-share",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Open the native share sheet in NitroUI apps on iOS and Android.",
   "keywords": [
     "nitro-ui",
