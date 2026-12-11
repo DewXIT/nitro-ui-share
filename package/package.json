@@ -23,7 +23,10 @@
     "directory": "package"
   },
   "license": "MIT",
-  "author": "DewXIT Marcin Falkowski",
+  "author": {
+    "name": "DewXIT Marcin Falkowski",
+    "url": "https://dewxit.com"
+  },
   "type": "module",
   "module": "src/index.ts",
   "types": "src/index.ts",
