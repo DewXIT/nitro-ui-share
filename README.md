@@ -48,9 +48,11 @@ if (result.status === 'completed') {
 
 | `status` | Meaning | Platform |
 | --- | --- | --- |
-| `completed` | The user picked a target and finished. `activityType` names it. | iOS |
-| `dismissed` | The user closed the sheet without sharing. | iOS |
-| `presented` | The chooser opened. | Android |
+| `completed` | The user picked a target. `activityType` names it: an activity type on iOS, a package name on Android. | iOS, Android |
+| `dismissed` | The user closed the sheet without picking a target. | iOS, Android |
+| `presented` | No longer returned. Kept in the type so existing code compiles. | |
+
+On Android, `completed` means an app was picked from the chooser. Android doesn't report whether the user then sent anything. The promise resolves when your app is back in front, after the chooser or the picked app closes. Calling `share()` again while a sheet is open rejects.
 
 On iPad, the sheet opens as a popover centered on the top view controller.
 
