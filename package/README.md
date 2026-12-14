@@ -50,9 +50,9 @@ if (result.status === 'completed') {
 | --- | --- | --- |
 | `completed` | The activity finished on iOS, or the user picked an app on Android. `activityType` identifies the target. | iOS, Android |
 | `dismissed` | The sheet closed without a completed activity on iOS or a reported app selection on Android. | iOS, Android |
-| `presented` | Kept for compatibility with existing code. | |
+| `presented` | Retained in the type for compatibility. Android now waits for a result instead of returning this status when the sheet opens. | |
 
-Call `share()` from the foreground on Android. `activityType` is the package name of the selected app. The promise resolves when your app returns to the foreground. The chooser's Copy action can return `dismissed`. Calling `share()` again while a sheet is open rejects.
+Call `share()` from the foreground on Android. `activityType` is the package name of the selected app. After the chooser returns and your app is active, the library waits up to 300 ms for a pending selection. If the host activity is destroyed, it reports the result available at that point. The chooser's Copy action can return `dismissed`. Calling `share()` again while a sheet is open rejects.
 
 On iPad, the sheet opens as a popover centered on the top view controller.
 

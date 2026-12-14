@@ -13,7 +13,10 @@ DEVELOPER_DIR=/Applications/Xcode-27.app/Contents/Developer bun run ios --device
 
 ## Android share results
 
+Check both the legacy callback on Android 14 or earlier and the chooser result on Android 15 or later.
+
 - Tap **Share article**, then go back. Expect **Share sheet closed**.
 - Pick an app, then return to the example. Expect **Selected** with the last part of the package name, even if you canceled in that app.
+- Return immediately after selecting an app and repeat in split-screen mode. Both cases should show the selected app.
 - Tap **Share quote** after each case. The chooser should open again.
 - To check launch failure in a debug build, simulate a `SecurityException` at the first `startActivity` call. Verify the call rejects and the next tap opens the chooser.

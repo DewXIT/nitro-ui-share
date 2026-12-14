@@ -8,13 +8,20 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.service.chooser.ChooserResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
 import com.margelo.nitro.core.Promise
 import com.margelo.nitroui.runtime.NitroActivity
 import com.margelo.nitroui.runtime.NitroActivityInitializer
 import java.lang.ref.WeakReference
+import java.util.UUID
 
 /** Keeps the current Activity so the chooser opens in the app's task. */
 object ShareActivity : NitroActivityInitializer {
@@ -33,6 +40,7 @@ object ShareActivity : NitroActivityInitializer {
  */
 class HybridShare : HybridShareSpec() {
   companion object : HybridShareSpec.Companion {
+    private const val SELECTION_GRACE_MS = 300L
     private var pending: Promise<ShareResult>? = null
 
     override fun share(content: ShareContent): Promise<ShareResult> {
@@ -62,69 +70,98 @@ class HybridShare : HybridShareSpec() {
         content.title?.let { putExtra(Intent.EXTRA_SUBJECT, it) }
       }
 
-      // The chooser sends this broadcast back with the picked component.
-      val action = "${activity.packageName}.nitrouishare.TARGET_CHOSEN"
+      // Keep late broadcasts from an earlier chooser out of the next request.
+      val action = "${activity.packageName}.nitrouishare.TARGET_CHOSEN.${UUID.randomUUID()}"
       var chosen: String? = null
-      val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-          val component: ComponentName? =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-              intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT, ComponentName::class.java)
-            } else {
-              @Suppress("DEPRECATION")
-              intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT)
-            }
-          chosen = component?.packageName
-        }
-      }
+      var received = false
+      lateinit var receiver: BroadcastReceiver
       val promise = Promise<ShareResult>()
+      val handler = Handler(Looper.getMainLooper())
       var registered = false
-      fun cleanup(observer: LifecycleEventObserver) {
+      var returned = false
+      var callback: PendingIntent? = null
+      var launcher: ActivityResultLauncher<Intent>? = null
+      lateinit var observer: LifecycleEventObserver
+
+      fun cleanup() {
+        handler.removeCallbacksAndMessages(null)
         pending = null
         lifecycle.removeObserver(observer)
+        launcher?.unregister()
         if (registered) activity.unregisterReceiver(receiver)
+        callback?.cancel()
       }
 
-      // Adding an observer replays events up to RESUMED, so only a resume that
-      // follows a pause (the chooser covering the Activity) ends the share.
-      var paused = false
-      val observer = object : LifecycleEventObserver {
-        override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
-          when (event) {
-            Lifecycle.Event.ON_PAUSE -> paused = true
-            Lifecycle.Event.ON_RESUME, Lifecycle.Event.ON_DESTROY -> {
-              if (event == Lifecycle.Event.ON_RESUME && !paused) return
-              cleanup(this)
-              val target = chosen
-              promise.resolve(
-                if (target != null) ShareResult(ShareStatus.COMPLETED, target)
-                else ShareResult(ShareStatus.DISMISSED, null)
-              )
-            }
-            else -> {}
-          }
+      fun finish() {
+        if (pending !== promise) return
+        cleanup()
+        val target = chosen
+        promise.resolve(
+          if (target != null) ShareResult(ShareStatus.COMPLETED, target)
+          else ShareResult(ShareStatus.DISMISSED, null)
+        )
+      }
+
+      fun finishOnReturn() {
+        if (!returned || lifecycle.currentState != Lifecycle.State.RESUMED) return
+        if (received) {
+          finish()
+          return
+        }
+        // The result and the selection broadcast can arrive in either order.
+        // Cancellation sends no broadcast, so bound the wait after returning.
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed({
+          if (lifecycle.currentState == Lifecycle.State.RESUMED) finish()
+        }, SELECTION_GRACE_MS)
+      }
+
+      receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+          val selected = if (Build.VERSION.SDK_INT >= 35) {
+            intent.getParcelableExtra(Intent.EXTRA_CHOOSER_RESULT, ChooserResult::class.java)?.selectedComponent
+          } else null
+          val component = selected ?: IntentCompat.getParcelableExtra(
+            intent, Intent.EXTRA_CHOSEN_COMPONENT, ComponentName::class.java
+          )
+          chosen = component?.packageName
+          received = true
+          finishOnReturn()
         }
       }
+
+      observer = LifecycleEventObserver { _, event ->
+        when (event) {
+          Lifecycle.Event.ON_RESUME -> finishOnReturn()
+          Lifecycle.Event.ON_DESTROY -> finish()
+          else -> {}
+        }
+      }
+
       try {
-        // The system adds the picked component. Scope the mutable callback to this app.
-        val callback = PendingIntent.getBroadcast(
+        // Android fills in the selection, so the one-shot callback must be mutable.
+        val sender = PendingIntent.getBroadcast(
           activity,
           0,
           Intent(action).setPackage(activity.packageName),
-          PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE
+          PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-          activity.registerReceiver(receiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
-        } else {
-          @Suppress("UnspecifiedRegisterReceiverFlag")
-          activity.registerReceiver(receiver, IntentFilter(action))
-        }
+        callback = sender
+        ContextCompat.registerReceiver(activity, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
         registered = true
         pending = promise
         lifecycle.addObserver(observer)
-        activity.startActivity(Intent.createChooser(send, content.title, callback.intentSender))
+        // The result marks the chooser's return even in multi-window mode where
+        // our host can remain resumed. The broadcast supplies the selected app.
+        val request = activity.activityResultRegistry.register(action, ActivityResultContracts.StartActivityForResult()) {
+          returned = true
+          // Unregister only after the registry has finished dispatching the result.
+          handler.post { finishOnReturn() }
+        }
+        launcher = request
+        request.launch(Intent.createChooser(send, content.title, sender.intentSender))
       } catch (error: Exception) {
-        cleanup(observer)
+        cleanup()
         promise.reject(IllegalStateException("Could not open the share sheet.", error))
       }
       return promise
