@@ -3,11 +3,11 @@
 // - the package version matches the workspace version that Release Please bumps
 // - README.md and LICENSE in package/ are identical to the repository root copies
 // - the tarball holds exactly the files NitroUI needs, and no generated bindings
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const root = new URL('..', import.meta.url).pathname
+const root = join(import.meta.dirname, '..')
 const pkg = join(root, 'package')
 const read = (path) => readFileSync(path, 'utf8')
 const workspace = JSON.parse(read(join(root, 'package.json')))
@@ -29,7 +29,7 @@ for (const file of ['README.md', 'LICENSE']) {
   if (read(join(root, file)) !== read(join(pkg, file))) fail(`package/${file} differs from ${file}; copy the root file into package/`)
 }
 
-const [report] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: pkg, encoding: 'utf8' }))
+const [report] = JSON.parse(execSync('npm pack --dry-run --json --ignore-scripts', { cwd: pkg, encoding: 'utf8' }))
 const files = report.files.map((file) => file.path)
 for (const file of required) if (!files.includes(file)) fail(`tarball is missing ${file}`)
 for (const file of files) {

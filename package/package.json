@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-share",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Open the native share sheet in NitroUI apps on iOS and Android.",
   "keywords": [
     "nitro-ui",
@@ -23,7 +23,10 @@
     "directory": "package"
   },
   "license": "MIT",
-  "author": "DewXIT Marcin Falkowski",
+  "author": {
+    "name": "DewXIT Marcin Falkowski",
+    "url": "https://dewxit.com"
+  },
   "type": "module",
   "module": "src/index.ts",
   "types": "src/index.ts",

@@ -60,11 +60,11 @@ On Android, `title` sets the subject in apps that read `EXTRA_SUBJECT`, such as 
 
 ## Compatibility
 
-- NitroUI SDK `0.2.x` with `nitro-core` `1.0.0-alpha` (Nitro v1, `bare` environment). `nitro-core` is a peer dependency, so the library follows the SDK version your app uses.
+The example app uses NitroUI SDK `0.6.1`. The library uses your app's `nitro-core` (Nitro v1, `bare` environment) as a peer dependency.
 
 ## Related
 
-More NitroUI modules from DewXIT: [`nitro-ui-haptics`](https://github.com/DewXIT/nitro-ui-haptics) · [`nitro-ui-clipboard`](https://github.com/DewXIT/nitro-ui-clipboard).
+More NitroUI modules from [DewXIT](https://dewxit.com): [`nitro-ui-haptics`](https://github.com/DewXIT/nitro-ui-haptics) · [`nitro-ui-clipboard`](https://github.com/DewXIT/nitro-ui-clipboard).
 
 ## Contributing
 
@@ -72,4 +72,4 @@ Bug reports and pull requests are welcome. See [CONTRIBUTING.md](https://github.
 
 ## License
 
-[MIT](LICENSE) © DewXIT Marcin Falkowski
+[MIT](LICENSE) © [DewXIT](https://dewxit.com) Marcin Falkowski

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/DewXIT/nitro-ui-share/compare/v0.1.1...v0.1.2) (2026-12-11)
+
+
+### 📚 Documentation
+
+* link DewXIT to dewxit.com ([78d629c](https://github.com/DewXIT/nitro-ui-share/commit/78d629c5c3cd4ebf7da1dc90ec550800424d8f48))
+
 ## [0.1.1](https://github.com/DewXIT/nitro-ui-share/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 

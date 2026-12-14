@@ -1,12 +1,12 @@
 version: 2
 
+# Let Dependabot create its default dependency and ecosystem labels.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
-    labels: [dependencies, 'ecosystem:github-actions']
     groups:
       actions:
         patterns: ['*']
@@ -19,7 +19,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    labels: [dependencies, 'ecosystem:bun']
     ignore:
       - dependency-name: nitro-core
       - dependency-name: nitrogen
