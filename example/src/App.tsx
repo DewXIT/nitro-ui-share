@@ -60,7 +60,7 @@ export function App() {
   }
 
   const describe = (status: string, activityType?: string) => {
-    if (status === 'completed') return `Shared via ${activityType?.split('.').pop() ?? 'an app'}`
+    if (status === 'completed') return `Selected ${activityType?.split('.').pop() ?? 'an app'}`
     if (status === 'dismissed') return 'Share sheet closed'
     return 'Share sheet opened'
   }

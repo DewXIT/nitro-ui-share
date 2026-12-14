@@ -14,10 +14,9 @@ export interface ShareContent {
 
 /**
  * How the share ended.
- * - `completed`: the user picked a target. On iOS they also finished sharing;
- *   Android only reports which app was picked.
- * - `dismissed`: the user closed the sheet without picking a target.
- * - `presented`: no longer returned. Kept so existing code still compiles.
+ * - `completed`: the activity finished on iOS or the user picked an app on Android.
+ * - `dismissed`: the sheet closed without a completed activity or reported app selection.
+ * - `presented`: kept for compatibility with existing code.
  */
 export type ShareStatus = 'completed' | 'dismissed' | 'presented'
 
@@ -37,8 +36,9 @@ export interface ShareResult {
 @Android({ language: 'kotlin', implementation: { className: 'HybridShare' } })
 export declare class Share extends HybridObject {
   /**
-   * Shows the share sheet and resolves when it closes. Rejects when `content`
-   * has neither `text` nor `url`, or (Android) when a sheet is already open.
+   * Resolves when the activity finishes on iOS or the app resumes on Android.
+   * Rejects for missing content, an invalid URL, or a failure to open the sheet.
+   * On Android, a second call while the sheet is open also rejects.
    */
   static share(content: ShareContent): Promise<ShareResult>
 }

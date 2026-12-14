@@ -38,7 +38,7 @@ const result = await Share.share({
 })
 
 if (result.status === 'completed') {
-  console.log('Shared via', result.activityType)
+  console.log('Selected activity:', result.activityType)
 }
 ```
 
@@ -48,11 +48,11 @@ if (result.status === 'completed') {
 
 | `status` | Meaning | Platform |
 | --- | --- | --- |
-| `completed` | The user picked a target. `activityType` names it: an activity type on iOS, a package name on Android. | iOS, Android |
-| `dismissed` | The user closed the sheet without picking a target. | iOS, Android |
-| `presented` | No longer returned. Kept in the type so existing code compiles. | |
+| `completed` | The activity finished on iOS, or the user picked an app on Android. `activityType` identifies the target. | iOS, Android |
+| `dismissed` | The sheet closed without a completed activity on iOS or a reported app selection on Android. | iOS, Android |
+| `presented` | Kept for compatibility with existing code. | |
 
-On Android, `completed` means an app was picked from the chooser. Android doesn't report whether the user then sent anything. The promise resolves when your app is back in front, after the chooser or the picked app closes. Calling `share()` again while a sheet is open rejects.
+Call `share()` from the foreground on Android. `activityType` is the package name of the selected app. The promise resolves when your app returns to the foreground. The chooser's Copy action can return `dismissed`. Calling `share()` again while a sheet is open rejects.
 
 On iPad, the sheet opens as a popover centered on the top view controller.
 
