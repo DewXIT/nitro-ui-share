@@ -38,7 +38,7 @@ const result = await Share.share({
 })
 
 if (result.status === 'completed') {
-  console.log('Shared via', result.activityType)
+  console.log('Selected activity:', result.activityType)
 }
 ```
 
@@ -48,9 +48,11 @@ if (result.status === 'completed') {
 
 | `status` | Meaning | Platform |
 | --- | --- | --- |
-| `completed` | The user picked a target and finished. `activityType` names it. | iOS |
-| `dismissed` | The user closed the sheet without sharing. | iOS |
-| `presented` | The chooser opened. | Android |
+| `completed` | The activity finished on iOS, or the user picked an app on Android. `activityType` identifies the target. | iOS, Android |
+| `dismissed` | The sheet closed without a completed activity on iOS or a reported app selection on Android. | iOS, Android |
+| `presented` | Retained in the type for compatibility. Android now waits for a result instead of returning this status when the sheet opens. | |
+
+Call `share()` from the foreground on Android. `activityType` is the package name of the selected app. After the chooser returns and your app is active, the library waits up to 300 ms for a pending selection. If the host activity is destroyed, it reports the result available at that point. The chooser's Copy action can return `dismissed`. Calling `share()` again while a sheet is open rejects.
 
 On iPad, the sheet opens as a popover centered on the top view controller.
 
