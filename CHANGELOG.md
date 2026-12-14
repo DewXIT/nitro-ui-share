@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0](https://github.com/DewXIT/nitro-ui-share/compare/v0.1.2...v0.2.0) (2026-12-14)
+
+
+### ✨ Features
+
+* report the selected app and dismissals on Android ([#5](https://github.com/DewXIT/nitro-ui-share/issues/5)) ([8b1c81a](https://github.com/DewXIT/nitro-ui-share/commit/8b1c81a29b944add6bab8a45f59e40d1704f756a)), closes [#4](https://github.com/DewXIT/nitro-ui-share/issues/4)
+
+
+### 🐛 Bug Fixes
+
+* **android:** clear the pending share after chooser launch errors ([866add9](https://github.com/DewXIT/nitro-ui-share/commit/866add94c8da5dd580eabc5919ca4e06e3edb746))
+* **android:** handle both chooser result formats and delayed selections ([7ce86f8](https://github.com/DewXIT/nitro-ui-share/commit/7ce86f8bde3fbaeffa6b870137d6e07d31ac2891))
+
 ## [0.1.2](https://github.com/DewXIT/nitro-ui-share/compare/v0.1.1...v0.1.2) (2026-12-11)
 
 
